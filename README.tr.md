@@ -5,7 +5,7 @@
 **Düğün ve davet salonu için rezervasyon, finans ve operasyon platformu**
 
 ![Durum](https://img.shields.io/badge/durum-Eyl%C3%BCl%202026'dan%20beri%20kullan%C4%B1mda-2e7d32)
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.0%20·%2031%20Ekim%202026-455a64)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.7.8%20·%2021%20Kas%C4%B1m%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
@@ -32,14 +32,14 @@ Black Wool Project · **Project Lead & Developer** · [English](README.md)
 |---|---|
 | **Müşteri** | İstanbul'da iki şubeli bir düğün ve davet salonu |
 | **Kullanımda** | Eylül 2026'dan beri — salon günlük rezervasyonlarını, tahsilatını ve sözleşmelerini bununla yürütüyor |
-| **Canlı veri** | 99 rezervasyon · 104 müşteri kaydı · 8 personel hesabı · 2 şube |
-| **Kod tabanı** | 56 ilişkisel model · 109 API route dosyası · 72 ekran · 2.275 commit |
+| **Canlı veri** (28 Ekim 2026) | 99 rezervasyon · 104 müşteri kaydı · 8 personel hesabı · 2 şube |
+| **Kod tabanı** | 60 ilişkisel model · 119 API route dosyası · 74 ekran · 2.568 commit |
 | **Erişim modeli** | 36 bölümde 104 izin, veritabanında tanımlı roller, alan düzeyinde görünürlük |
 | **Raporlar** | 13 rapor, 12'si dönem karşılaştırmalı |
 | **Rolüm** | Gereksinim → veri modeli → geliştirme → canlıya alma → canlı sonrası destek |
-| **Kalite kontrolü** | Kendi yazdığım 189 kontrol betiği (`sinav-*`) ve tarayıcı akışları için Playwright |
+| **Kalite kontrolü** | Kendi yazdığım 196 kontrol betiği (`sinav-*`) ve tarayıcı akışları için Playwright |
 
-<sub>Kod ve katalog sayıları 28 Ekim 2026'da depodan ölçüldü. Canlı veri sayıları aynı gün canlı sistemin kendi API'sinden okundu.</sub>
+<sub>Kod ve katalog sayıları 16 Aralık 2026'da ana daldan (v1.7.8) ölçüldü. Canlı veri sayıları 28 Ekim 2026'da canlı sistemin kendi API'sinden okundu.</sub>
 
 ---
 
@@ -176,6 +176,11 @@ sequenceDiagram
 Salon satırı `SELECT … FOR UPDATE` ile kilitleniyor, çakışma **aynı işlemin içinde** yeniden
 kontrol ediliyor ve kaybeden istek sessiz bir mükerrer kayıt yerine açık bir mesajla
 `409 Conflict` alıyor. Aynı kilit düzeni sözleşme sürüm numaralarını ve kasa bakiyelerini de koruyor.
+
+Neyin çakışma sayıldığı salonun satış biçimine uyuyor. Salonu yalnız **kesinleşmiş** rezervasyon
+kapatıyor: aynı akşama birden çok teklif verilebiliyor, ama biri kesinleşince o saate yeni bir teklif bile
+girilemiyor. Kontrol iki dilimin adını değil **saatlerini** karşılaştırıyor; böylece adı farklı ama saatleri
+örtüşen dilimler de yakalanıyor.
 
 ### 2. İzinler dağınık `if`'ler değil, bir katalog
 

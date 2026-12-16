@@ -5,7 +5,7 @@
 **Reservation, finance and operations platform for a wedding & event venue**
 
 ![Status](https://img.shields.io/badge/status-in%20production%20since%20Sep%202026-2e7d32)
-![Release](https://img.shields.io/badge/release-v1.3.0%20·%2031%20Oct%202026-455a64)
+![Release](https://img.shields.io/badge/release-v1.7.8%20·%2021%20Nov%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
@@ -32,15 +32,15 @@ Black Wool Project · **Project Lead & Developer** · [Türkçe](README.tr.md)
 |---|---|
 | **Client** | A wedding and event venue in Istanbul, two branches |
 | **In use since** | September 2026 — the venue runs its daily bookings, payments and contracts on it |
-| **Live data** | 99 reservations · 104 customer records · 8 staff accounts · 2 branches |
-| **Codebase** | 56 relational models · 109 API route files · 72 screens · 2,275 commits |
+| **Live data** (28 Oct 2026) | 99 reservations · 104 customer records · 8 staff accounts · 2 branches |
+| **Codebase** | 60 relational models · 119 API route files · 74 screens · 2,568 commits |
 | **Access model** | 104 permissions across 36 sections, database-defined roles, field-level visibility |
 | **Reports** | 13 reports, 12 of them with period-over-period comparison |
 | **My role** | Requirements → data model → implementation → deployment → support after release |
 
-| **Quality checks** | 189 self-written check scripts (`sinav-*`) plus Playwright for browser flows |
+| **Quality checks** | 196 self-written check scripts (`sinav-*`) plus Playwright for browser flows |
 
-<sub>Codebase and catalogue figures measured from the repository on 28 Oct 2026. Live-data figures read from the production system's own API on the same day.</sub>
+<sub>Codebase and catalogue figures measured from the main branch (v1.7.8) on 16 Dec 2026. Live-data figures read from the production system's own API on 28 Oct 2026.</sub>
 
 ---
 
@@ -178,6 +178,11 @@ sequenceDiagram
 The hall row is locked with `SELECT … FOR UPDATE`, the overlap is re-checked **inside the same
 transaction**, and the losing request gets `409 Conflict` with a clear message instead of a silent
 duplicate. The same locking pattern protects contract version numbers and cash-box balances.
+
+What counts as a clash follows how the venue sells. Only a **confirmed** booking closes the hall: several
+offers may share the same evening, but once one is confirmed, nothing else, not even a new offer, can be
+entered for that time. The check compares the **hours** of the two slots, not just their names, so two
+differently named slots that overlap are caught as well.
 
 ### 2. Permissions are a catalogue, not scattered `if`s
 
