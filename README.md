@@ -35,10 +35,9 @@ Black Wool Project · **Project Lead & Developer** · [Türkçe](README.tr.md)
 | **Live data** (28 Oct 2026) | 99 reservations · 104 customer records · 8 staff accounts · 2 branches |
 | **Codebase** | 60 relational models · 119 API route files · 74 screens · 2,568 commits |
 | **Access model** | 104 permissions across 36 sections, database-defined roles, field-level visibility |
-| **Reports** | 13 reports, 12 of them with period-over-period comparison |
+| **Reports** | 13 reports |
 | **My role** | Requirements → data model → implementation → deployment → support after release |
-
-| **Quality checks** | 196 self-written check scripts (`sinav-*`) plus Playwright for browser flows |
+| **Quality checks** | 196 check scripts (`sinav-*`) written for the project |
 
 <sub>Codebase and catalogue figures measured from the main branch (v1.7.8) on 16 Dec 2026. Live-data figures read from the production system's own API on 28 Oct 2026.</sub>
 
@@ -61,7 +60,7 @@ templates — without asking a developer every time.
 
 | Area | What it does |
 |---|---|
-| **Reservations & calendar** | Month and year calendar across branches and halls, filters by status/branch, printable calendar, quote → confirmed → cancelled lifecycle |
+| **Reservations & calendar** | Month and year calendar across branches and halls, filters by status/branch, printable calendar, offer → confirmed → cancelled lifecycle |
 | **Settings-driven booking form** | Field groups and fields per event type, each switchable *on / required* from the admin screen with a live preview |
 | **Customers** | Active and prospective customers, duplicate merge, where-did-they-hear-about-us source tracking |
 | **Finance** | Deposits, payments, corrections and refunds as separate permissions; cash boxes (cash, bank, POS); per-reservation finance; account tracking |
@@ -176,13 +175,15 @@ sequenceDiagram
 ```
 
 The hall row is locked with `SELECT … FOR UPDATE`, the overlap is re-checked **inside the same
-transaction**, and the losing request gets `409 Conflict` with a clear message instead of a silent
-duplicate. The same locking pattern protects contract version numbers and cash-box balances.
+transaction**, and the losing request gets `409 Conflict` instead of a silent duplicate. The message
+names the booking it clashes with and asks for another time slot or hall; the customer's name in it
+is shown only to staff who are allowed to see it.
 
-What counts as a clash follows how the venue sells. Only a **confirmed** booking closes the hall: several
-offers may share the same evening, but once one is confirmed, nothing else, not even a new offer, can be
-entered for that time. The check compares the **hours** of the two slots, not just their names, so two
-differently named slots that overlap are caught as well.
+What counts as a clash follows how the venue sells. Offers and cancelled bookings do not close the
+hall, so several offers can sit on the same evening; every other status does. The check runs both
+when a booking is created and when its hall, slot, date or status is edited, so turning an offer into
+a confirmed booking is checked again. It compares the **hours** of the two slots, not just their
+names, so two differently named slots that overlap are caught as well.
 
 ### 2. Permissions are a catalogue, not scattered `if`s
 
@@ -236,7 +237,8 @@ A separate staging environment receives every release before production.
 I led the project for Black Wool from the first requirement meeting to support after go-live:
 turning the venue's requests into written tasks with acceptance criteria, designing the data model
 and the permission system, implementing features across UI and API, building the release pipeline
-and the staging/production environments, and handling feedback from daily use. Technical review and
+and the staging/production environments together with a colleague at Black Wool, and handling
+feedback from daily use. Technical review and
 feedback came from a senior colleague at Black Wool.
 
 ## What is not in this repository
