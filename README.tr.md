@@ -35,9 +35,9 @@ Black Wool Project · **Project Lead & Developer** · [English](README.md)
 | **Canlı veri** (28 Ekim 2026) | 99 rezervasyon · 104 müşteri kaydı · 8 personel hesabı · 2 şube |
 | **Kod tabanı** | 60 ilişkisel model · 119 API route dosyası · 74 ekran · 2.568 commit |
 | **Erişim modeli** | 36 bölümde 104 izin, veritabanında tanımlı roller, alan düzeyinde görünürlük |
-| **Raporlar** | 13 rapor, 12'si dönem karşılaştırmalı |
+| **Raporlar** | 13 rapor |
 | **Rolüm** | Gereksinim → veri modeli → geliştirme → canlıya alma → canlı sonrası destek |
-| **Kalite kontrolü** | Kendi yazdığım 196 kontrol betiği (`sinav-*`) ve tarayıcı akışları için Playwright |
+| **Kalite kontrolü** | Proje için yazılmış 196 kontrol betiği (`sinav-*`) |
 
 <sub>Kod ve katalog sayıları 16 Aralık 2026'da ana daldan (v1.7.8) ölçüldü. Canlı veri sayıları 28 Ekim 2026'da canlı sistemin kendi API'sinden okundu.</sub>
 
@@ -174,13 +174,16 @@ sequenceDiagram
 ```
 
 Salon satırı `SELECT … FOR UPDATE` ile kilitleniyor, çakışma **aynı işlemin içinde** yeniden
-kontrol ediliyor ve kaybeden istek sessiz bir mükerrer kayıt yerine açık bir mesajla
-`409 Conflict` alıyor. Aynı kilit düzeni sözleşme sürüm numaralarını ve kasa bakiyelerini de koruyor.
+kontrol ediliyor ve kaybeden istek sessiz bir mükerrer kayıt yerine `409 Conflict` alıyor. Mesaj
+çakıştığı rezervasyonu gösteriyor ve başka bir zaman dilimi ya da salon seçilmesini istiyor;
+mesajdaki müşteri adını yalnız onu görmeye yetkisi olan personel görüyor.
 
-Neyin çakışma sayıldığı salonun satış biçimine uyuyor. Salonu yalnız **kesinleşmiş** rezervasyon
-kapatıyor: aynı akşama birden çok teklif verilebiliyor, ama biri kesinleşince o saate yeni bir teklif bile
-girilemiyor. Kontrol iki dilimin adını değil **saatlerini** karşılaştırıyor; böylece adı farklı ama saatleri
-örtüşen dilimler de yakalanıyor.
+Neyin çakışma sayıldığı salonun satış biçimine uyuyor. Teklifler ve iptal edilen kayıtlar salonu
+kapatmıyor, bu yüzden aynı akşama birden çok teklif verilebiliyor; bunların dışındaki her durum
+salonu kapatıyor. Kontrol hem rezervasyon açılırken hem de salonu, dilimi, günü ya da durumu
+değiştirildiğinde çalışıyor; yani bir teklifi kesinleştirmek de yeniden kontrol ediliyor. Kontrol
+iki dilimin adını değil **saatlerini** karşılaştırıyor; böylece adı farklı ama saatleri örtüşen
+dilimler de yakalanıyor.
 
 ### 2. İzinler dağınık `if`'ler değil, bir katalog
 
@@ -233,7 +236,7 @@ Her sürüm canlıdan önce ayrı bir deneme ortamına çıkıyor.
 Projeyi Black Wool adına ilk gereksinim toplantısından canlı sonrası desteğe kadar yönettim:
 salonun isteklerini kabul ölçütleri yazılı işlere çevirdim, veri modelini ve izin sistemini
 tasarladım, özellikleri arayüz ve API boyunca geliştirdim, sürüm hattını ve deneme/canlı ortamlarını
-kurdum, günlük kullanımdan gelen geri bildirimleri işledim. Teknik inceleme ve geri bildirim Black
+Black Wool'dan bir çalışma arkadaşımla birlikte kurdum, günlük kullanımdan gelen geri bildirimleri işledim. Teknik inceleme ve geri bildirim Black
 Wool'daki kıdemli bir çalışma arkadaşımdan geldi.
 
 ## Bu depoda olmayanlar
